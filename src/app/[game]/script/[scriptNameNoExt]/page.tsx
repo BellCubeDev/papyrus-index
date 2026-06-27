@@ -189,7 +189,7 @@ export default async function ScriptPage({params}: {readonly params: Promise<Scr
                 "@type": "APIReference",
                 "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#script`,
                 url: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}`,
-                mainEntityOfPage: {"@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#script`},
+                mainEntityOfPage: {"@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#webpage`},
                 isPartOf: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game)}#game` },
                 name: `${scriptNamespaceName} script reference for ${getGameName(game)}`,
                 about: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game)}#game` },
@@ -226,9 +226,9 @@ export default async function ScriptPage({params}: {readonly params: Promise<Scr
                     ...Object.entries(scriptBySources[AllSourcesCombined].functions).map(([funcName, _variants]) => ({
                         "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', funcName)}#function`,
                     })),
-                    //...Object.entries(scriptBySources[AllSourcesCombined].events).map(([eventName, _event]) => ({
-                    //    "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'event', eventName)}#event`,
-                    //})),
+                    ...Object.entries(scriptBySources[AllSourcesCombined].events).map(([eventName, _event]) => ({
+                        "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'event', eventName)}#event`,
+                    })),
                     //...Object.entries(scriptBySources[AllSourcesCombined].structs ?? {}).map(([structName, _struct]) => ({
                     //    "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'struct', structName)}#struct`,
                     //}))

@@ -137,7 +137,7 @@ export default async function FunctionPage({params}: {readonly params: Promise<F
                         "@type": "APIReference",
                         "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}#function`,
                         url: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}`,
-                        mainEntityOfPage: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}#function` },
+                        mainEntityOfPage: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}#webpage` },
                         isPartOf: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#script` },
                         about: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}#code` },
                         name: getBestStringVariant(func.name)![1],

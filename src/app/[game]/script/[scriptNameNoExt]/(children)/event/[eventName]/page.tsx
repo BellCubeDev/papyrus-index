@@ -144,7 +144,7 @@ export default async function EventPage({params}: {readonly params: Promise<Even
                         "@type": "APIReference",
                         "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'event', evt.name[0]![1])}#event`,
                         url: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'event', evt.name[0]![1])}`,
-                        mainEntityOfPage: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'event', evt.name[0]![1])}#event` },
+                        mainEntityOfPage: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'event', evt.name[0]![1])}#webpage` },
                         isPartOf: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#script` },
                         about: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'event', evt.name[0]![1])}#code` },
                         name: getBestStringVariant(evt.name)![1],

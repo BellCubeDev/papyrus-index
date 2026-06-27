@@ -127,7 +127,7 @@ export default async function GamePage({params}: {readonly params: Promise<GameR
                 "@type": "CollectionPage",
                 "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game)}#game`,
                 url: `https://papyrus.bellcube.dev${prepareUrlParts(game)}`,
-                mainEntityOfPage: `https://papyrus.bellcube.dev${prepareUrlParts(game)}#game`,
+                mainEntityOfPage: `https://papyrus.bellcube.dev${prepareUrlParts(game)}#webpage`,
                 isPartOf: "https://papyrus.bellcube.dev/#website",
                 name: `Papyrus scripts for ${getGameName(game)}`,
                 description: `Contains all known Papyrus scripts for ${getGameName(game)}, including both vanilla and modded scripts. Also includes places where you can find scripts, such as the vanilla game, xSE, and various mods.`,

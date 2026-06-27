@@ -62,7 +62,6 @@ export default function HomePage() {
                 },
                 description: "A database of developer-centric Papyrus scripts, functions, events, properties, and structs—indexed and searchable in one large, easy-to-use database.",
                 inLanguage: "en",
-                mainEntityOfPage: "https://papyrus.bellcube.dev/#website",
             } satisfies WebSite,
             {
                 "@id": "https://papyrus.bellcube.dev/#author",

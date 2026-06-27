@@ -15,6 +15,7 @@ import { JsonLDGraph } from "../../../components/JsonLDGraph";
 import { prepareUrlPart, prepareUrlParts } from "../../../../utils/prepareUrlParts";
 import { getKeywords, type PapyrusDataType } from "@/app/SEO";
 import { SuspenseIfDevelopment } from "@/app/components/SuspenseIfDevelopment";
+import type { CollectionPage, WebPage } from "schema-dts";
 
 export function generateStaticParams(): SourceRouteParams[] {
     const params = [];
@@ -83,7 +84,7 @@ export default async function SourcePage({params}: {readonly params: Promise<Sou
                 "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'source', source.sourceIdentifier)}#source`,
                 "@type": "CollectionPage",
                 url: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'source', source.sourceIdentifier)}`,
-                mainEntityOfPage: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'source', source.sourceIdentifier)}#source`,
+                mainEntityOfPage: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'source', source.sourceIdentifier)}#webpage`,
                 isPartOf: "https://papyrus.bellcube.dev/#website",
                 name: `Papyrus scripts from ${SourceName({source, long: true})} for ${getGameName(game)}`,
                 description: `Contains all known Papyrus scripts from the source ${SourceName({source, long: true})} for ${getGameName(game)}.`,
@@ -92,7 +93,15 @@ export default async function SourcePage({params}: {readonly params: Promise<Sou
                         "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', script.namespaceName)}#script`,
                     }))
                 ],
-            }
+            } satisfies CollectionPage,
+            {
+                "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'source', source.sourceIdentifier)}#webpage`,
+                "@type": "WebPage",
+                url: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'source', source.sourceIdentifier)}`,
+                isPartOf: `https://papyrus.bellcube.dev${prepareUrlParts(game)}#game`,
+                name: `Papyrus scripts from ${SourceName({source, long: true})} for ${getGameName(game)}`,
+                description: `Contains all known Papyrus scripts from the source ${SourceName({source, long: true})} for ${getGameName(game)}.`,
+            } satisfies WebPage,
         ]} />
     </>;
 }
