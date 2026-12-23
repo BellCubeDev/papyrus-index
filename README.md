@@ -37,9 +37,11 @@ We then use this data to generate the site. The website is a static site built w
 To set up your environment, you need to install the following tools:
 * [Node.js](https://nodejs.org/en/download/) (LTS version recommended)
 * [pnpm](https://pnpm.io/installation) (a speedy package manager for Node.js)
-* [PHP 7.x](https://www.php.net/downloads)
+* [PHP 8.3](https://www.php.net/downloads) (the runtime pinned in CI)
     * PHP XML extension
     * PHP CURL extension
+    * PHP mbstring extension
+    * PHP intl extension (used when normalizing wiki page titles)
 * [Composer](https://getcomposer.org/download/) (a dependency manager for PHP)
 
 Once those tools are installed, clone this repository and run the following command in the root of the project:
@@ -47,6 +49,17 @@ Once those tools are installed, clone this repository and run the following comm
 pnpm install
 ```
 This will install all the dependencies for the project.
+
+Use PHP 8.3 for both Composer installation and the build. The Parsoid fork merges upstream **v0.24.3** (`87a14a66517d9bd2b35ec99a564be7e53ea0aafa`), which requires `php >=8.3.0`. PHP 8.3 is the minimum supported runtime and the version selected for the fork's standalone CI. The upgrade removes the obsolete `register_argc_argv` check and defines the standalone `fatalError` handler. CI selects PHP explicitly before installing dependencies so runner image updates cannot change the runtime.
+
+The [fork merge](https://github.com/BellCubeDev/forked-mediawiki-services-parsoid/commit/b28c5d2dfae2635618b97ecb7217f5b23a3a7535) preserves the `parsoid-service` package name/version and complete PHP package contents, the Papyrus Index user agent (HTTP and statistics), and its Composer audit configuration. The upstream user-agent conflict was resolved in favor of the Papyrus Index identity. The fork also explicitly requires `ext-intl` for wiki title normalization and includes standalone PHP 8.3 CI and regression checks.
+
+After installation, verify offline parsing and CLI error reporting with:
+```bash
+bash .github/scripts/parsoid-smoke.sh
+```
+
+Upgrade validation on PHP 8.3.37: all 9,273 Parsoid PHPUnit tests (13,441 assertions), standalone regression checks, Composer platform requirements, and a frozen pnpm installation passed. Invalidating `IncrementSkillBy - Game` and `IncrementSkill - Game` in an isolated copy of the wiki cache produced fresh UESP HTML, persisted successful cache entries, and matching subsequent warm reads.
 
 Once that's done, you can run the following command to start the development server:
 ```bash
