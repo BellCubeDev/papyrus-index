@@ -54,6 +54,8 @@ Use PHP 8.3 for both Composer installation and the build. The Parsoid fork merge
 
 The [fork merge](https://github.com/BellCubeDev/forked-mediawiki-services-parsoid/commit/b28c5d2dfae2635618b97ecb7217f5b23a3a7535) preserves the `parsoid-service` package name/version and complete PHP package contents, the Papyrus Index user agent (HTTP and statistics), and its Composer audit configuration. The upstream user-agent conflict was resolved in favor of the Papyrus Index identity. The fork also explicitly requires `ext-intl` for wiki title normalization and includes standalone PHP 8.3 CI and regression checks.
 
+Wiki fetching shares its concurrency setting with Next.js through `src/buildConcurrency.ts`. It must not import `next.config.ts`: doing so initializes the class-name minifier inside rendering workers, where its automatic cleanup can delete active build output.
+
 After installation, verify offline parsing and CLI error reporting with:
 ```bash
 bash .github/scripts/parsoid-smoke.sh
