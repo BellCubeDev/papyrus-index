@@ -37,9 +37,11 @@ We then use this data to generate the site. The website is a static site built w
 To set up your environment, you need to install the following tools:
 * [Node.js](https://nodejs.org/en/download/) (LTS version recommended)
 * [pnpm](https://pnpm.io/installation) (a speedy package manager for Node.js)
-* [PHP 7.x](https://www.php.net/downloads)
+* [PHP 8.3](https://www.php.net/downloads) (the runtime pinned in CI)
     * PHP XML extension
     * PHP CURL extension
+    * PHP mbstring extension
+    * PHP intl extension (used when normalizing wiki page titles)
 * [Composer](https://getcomposer.org/download/) (a dependency manager for PHP)
 
 Once those tools are installed, clone this repository and run the following command in the root of the project:
@@ -47,6 +49,11 @@ Once those tools are installed, clone this repository and run the following comm
 pnpm install
 ```
 This will install all the dependencies for the project.
+
+Use PHP 8.3 for both Composer installation and the build. After installation, verify offline parsing and CLI error reporting with:
+```bash
+bash .github/scripts/parsoid-smoke.sh
+```
 
 Once that's done, you can run the following command to start the development server:
 ```bash
@@ -57,6 +64,7 @@ Alternatively, you can run the following command to build the project:
 ```bash
 pnpm run build
 ```
+
 The built output can be found in the `out/` directory. You can run the following command to start a local server to view the built output:
 ```bash
 pnpm exec serve out
