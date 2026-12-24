@@ -5,7 +5,7 @@ import styles from "./EventSignature.module.scss";
 import 'scheduler-polyfill';
 
 export function PapyrusEventSignatureParamWrapper({children}: {readonly children: React.ReactNode}) {
-    return <span className={styles.functionParametersParamWrapper}>{children}</span>;
+    return <span className={styles.eventParametersParamWrapper}>{children}</span>;
 }
 
 const CanceledNominalError = new Error('This is not a real error! This "error" object is used to cancel a task, be it through an AbortController or as an escape hatch');
@@ -20,7 +20,7 @@ export function PapyrusEventSignatureParamSeparator({isInWrapper, noComma = fals
         if (!sep) return;
 
         const wrapper = isInWrapper ? sep.parentElement! : sep;
-        if (!wrapper) return console.warn('No wrapper found for function parameter separator component! This should... not be possible?');
+        if (!wrapper) return console.warn('No wrapper found for event parameter separator component! This should... not be possible?');
 
         const wrapableSection = sep.parentElement?.parentElement;
         storedWrapableSection.current = wrapableSection ?? null;
@@ -41,9 +41,9 @@ export function PapyrusEventSignatureParamSeparator({isInWrapper, noComma = fals
 
             const nextSibling = wrapper.nextElementSibling;
             if (!nextSibling) {
-                console.warn('No next sibling found for wrapable section in function parameter separator component! This should... not be possible?');
+                console.warn('No next sibling found for wrapable section in event parameter separator component! This should... not be possible?');
             } else {
-                if (nextSibling.classList.contains(styles.functionParametersSeparator ?? '__')) return setIsEndOfLine(false);
+                if (nextSibling.classList.contains(styles.eventParametersSeparator ?? '__')) return setIsEndOfLine(false);
                 const wrapperRect = wrapper.getBoundingClientRect();
                 const nextRect = nextSibling.getBoundingClientRect();
                 if (wrapperRect.x >= nextRect.x) return setIsEndOfLine(true);
@@ -79,7 +79,7 @@ export function PapyrusEventSignatureParamSeparator({isInWrapper, noComma = fals
     }, [sepRef, isInWrapper]);
 
 
-    return <span ref={sepRef} className={styles.functionParametersSeparator}>
-        {noComma ? '' : ', '}{isEndOfLine ? <span aria-hidden className={styles.functionParametersSeparatorBackslash + (isInWrapper ? '' : ` ${styles['functionParametersSeparatorBackslash--no-wrapper']}`) + (noComma ? ` ${styles['functionParametersSeparatorBackslash--no-comma']}` : '')}>\</span> : ''}
+    return <span ref={sepRef} className={styles.eventParametersSeparator}>
+        {noComma ? '' : ', '}{isEndOfLine ? <span aria-hidden className={styles.eventParametersSeparatorBackslash + (isInWrapper ? '' : ` ${styles['eventParametersSeparatorBackslash--no-wrapper']}`) + (noComma ? ` ${styles['eventParametersSeparatorBackslash--no-comma']}` : '')}>\</span> : ''}
     </span>;
 }
