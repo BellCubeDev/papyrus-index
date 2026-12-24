@@ -6,14 +6,15 @@ import { SourcesList } from "../../SourcesList";
 import { PapyrusEventSignature } from "./EventSignature";
 import styles from './EventSignatureVariants.module.scss';
 
-export function PapyrusEventSignatureVariants<TGame extends PapyrusGame>({game, evtAggregate, scriptName, inTooltip, longerDescription}: {readonly game: TGame, readonly evtAggregate: PapyrusScriptEventOrBaseFunctionIndexedAggregate<TGame>, readonly scriptName: string, readonly inTooltip?: boolean, readonly longerDescription?: boolean}) {
+export function PapyrusEventSignatureVariants<TGame extends PapyrusGame>({game, evtAggregate, scriptName, inTooltip, longerDescription, addHeader}: {readonly game: TGame, readonly evtAggregate: PapyrusScriptEventOrBaseFunctionIndexedAggregate<TGame>, readonly scriptName: string, readonly inTooltip?: boolean, readonly longerDescription?: boolean, readonly addHeader?: boolean}): React.ReactElement {
     return <div className={styles.variants}>
         <SourcesList sourceIDs={Object.keys(evtAggregate.$sources)} game={game} />
-        {splitEventVariants(evtAggregate).map((variant) =>
+        {splitEventVariants(evtAggregate).map((variant, i) =>
             <PapyrusEventSignature key={variant.profile}
                 game={game} evt={variant}
                 longerDescription={longerDescription} scriptName={scriptName}
                 inTooltip={inTooltip}
+                addHeader={addHeader && i === 0}
             />
         )}
     </div>;
@@ -26,7 +27,7 @@ function getVariantProfileStringForSource(variant: PapyrusScriptEventOrBaseFunct
         const param = variant.parameters[i-1]!;
         profile += `//param${i}/${serializePapyrusTypeForAggregation(param.value)}`;
     }
-    
+
     return profile;
 }
 

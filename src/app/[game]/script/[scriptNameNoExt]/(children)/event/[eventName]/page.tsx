@@ -90,7 +90,7 @@ export default async function EventPage({params}: {readonly params: Promise<Even
     return <>
         <main>
             <GuardEmptyList replacement={<p>No variants of this event found.</p>}>
-                <PapyrusEventSignatureVariants game={game} evtAggregate={evt} scriptName={scriptNamespaceName} longerDescription />
+                <PapyrusEventSignatureVariants game={game} evtAggregate={evt} scriptName={scriptNamespaceName} longerDescription addHeader />
             </GuardEmptyList>
 
 

@@ -11,7 +11,7 @@ import styles from './EventSignature.module.scss';
 import { PapyrusEventSignatureParamSeparator, PapyrusEventSignatureParamWrapper } from "./EventSignatureParamSeparator";
 
 
-export function PapyrusEventSignature<TGame extends PapyrusGame>({game, evt, scriptName, inTooltip, longerDescription}: {readonly game: TGame, readonly evt: PapyrusScriptEventOrBaseFunctionIndexed<TGame> & {ckWikiDescription?: string|null|undefined}, readonly scriptName: string, readonly inTooltip?: boolean|undefined, readonly longerDescription?: boolean|undefined}): React.ReactElement {
+export function PapyrusEventSignature<TGame extends PapyrusGame>({game, evt, scriptName, inTooltip, longerDescription, addHeader}: {readonly game: TGame, readonly evt: PapyrusScriptEventOrBaseFunctionIndexed<TGame> & {ckWikiDescription?: string|null|undefined}, readonly scriptName: string, readonly inTooltip?: boolean|undefined, readonly longerDescription?: boolean|undefined, readonly addHeader?: boolean|undefined}): React.ReactElement {
 
     return <div className={styles.eventSignatureWithShortDescription}>
         <div className={styles.eventSignature}>
@@ -21,7 +21,9 @@ export function PapyrusEventSignature<TGame extends PapyrusGame>({game, evt, scr
                     {
                         inTooltip
                             ? <span className={styles.eventName}>{evt.name}</span>
-                            : <InternalLink className={styles.eventName} href={prepareUrlParts(game, 'script', scriptName, 'event', evt.name)}>{evt.name}</InternalLink>
+                            : <InternalLink className={styles.eventName} href={prepareUrlParts(game, 'script', scriptName, 'event', evt.name)}>
+                                {addHeader ? <h1>{evt.name}</h1> : evt.name}
+                            </InternalLink>
                     }
                     <span className={styles.eventParametersStart}>(</span>
                     <PapyrusEventSignatureParamSeparator isInWrapper noComma />

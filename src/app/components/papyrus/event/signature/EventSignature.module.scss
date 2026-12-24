@@ -96,6 +96,12 @@
 
     --link-txt-color-current-hover: hsl(0, 0%, 100%);
     --link-udl-color-current-hover: #0000;
+
+    h1 {
+        font-size: unset;
+        font-weight: unset;
+        display: contents;
+    }
 }
 
 .flag {
