@@ -4761,8 +4761,8 @@ packages:
   wikimedia-langconv@0.1.0:
     resolution: {integrity: sha512-nSiLDIIMAmnulDIRcophSU4oOLW1AGnQKNim+SI5MtzE5gwlD+VJNTkBbSYq8Nov8WjD9jWobaKxo+5yeiC1vA==}
 
-  wikipeg@4.0.2:
-    resolution: {integrity: sha512-Cf/9BWBkRf+6wfbH2az/kQBg85bYlScUH7dts1g6ScbE5qK36L7Z51obGhhuIeCVobzSJV5WEvlvO8hL5wOsyw==}
+  wikipeg@6.1.4:
+    resolution: {integrity: sha512-mkL2tjpXyhkgdHaCQWnp04OUR3h4dKHZy7QkYNabyW0n3xOTTofuTYHWX5EDxClP4JDhGa6lxtpfuz8KfCuLJQ==}
     engines: {node: '>= 6.0.0'}
     hasBin: true
 
@@ -8825,7 +8825,7 @@ snapshots:
       semver: 6.3.1
       simplediff: 0.1.1
       wikimedia-langconv: 0.1.0
-      wikipeg: 4.0.2
+      wikipeg: 6.1.4
       yargs: 16.2.0
 
   path-exists@4.0.0: {}
@@ -10053,7 +10053,7 @@ snapshots:
 
   wikimedia-langconv@0.1.0: {}
 
-  wikipeg@4.0.2: {}
+  wikipeg@6.1.4: {}
 
   word-wrap@1.2.5: {}
 

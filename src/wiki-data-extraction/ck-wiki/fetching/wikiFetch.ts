@@ -1,6 +1,6 @@
 /* eslint-disable no-await-in-loop */
 import * as Log from 'next/dist/build/output/log';
-import nextConfig from "../../../../next.config";
+import { buildConcurrency } from "../../../buildConcurrency";
 import { memoizeDevServerConst } from "../../../utils/memoizeDevServerConst";
 import type { PapyrusWiki } from "../getWiki";
 
@@ -98,7 +98,7 @@ export async function wikiFetchGet(wiki: PapyrusWiki, path: `/${string}`): Promi
             await existingFetchQueuePromise;
             clearInterval(loggingIntervalWaitingForPreviousRequests);
             trace(`wikiFetchGetInternalCreatedFetchQueuePromise: previous fetches completed, adding rate limit throttle before fetching URL ${url}`);
-            await new Promise(resolve => setTimeout(resolve, 50 * (process.env.NODE_ENV === 'development' ? 1 : nextConfig.experimental.cpus))); // since we spawn 6 workers in build mode, we need to wait an appropriate amount of time to avoid DOSing the server
+            await new Promise(resolve => setTimeout(resolve, 50 * (process.env.NODE_ENV === 'development' ? 1 : buildConcurrency))); // since we spawn 6 workers in build mode, we need to wait an appropriate amount of time to avoid DOSing the server
             trace(`wikiFetchGetInternalCreatedFetchQueuePromise: rate limit throttle complete, finally actually starting fetch for URL ${url}`);
             const fetchingInterval = setInterval(() => {
                 trace(`wikiFetchGetInternalCreatedPromise: still fetching URL ${url}`);

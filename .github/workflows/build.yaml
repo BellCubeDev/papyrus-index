@@ -12,6 +12,7 @@ on:
       - production
     paths:
       - .github/workflows/build.yaml
+      - .github/scripts/parsoid-smoke.sh
       - src/**
       - data/**
       - public/**
@@ -77,6 +78,15 @@ jobs:
           node-version: '22'
           cache: 'pnpm'
 
+      # Use Parsoid's supported PHP runtime for both Composer and the standalone CLI.
+      - name: Set Up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, intl, mbstring, xml
+          coverage: none
+          tools: composer:v2
+
       - name: Get Composer Cache Directory
         id: composer-cache
         run: |
@@ -93,6 +103,9 @@ jobs:
       - name: Install NPM Dependencies
         id: install-deps
         run: pnpm install --frozen-lockfile
+
+      - name: Smoke Test Parsoid
+        run: bash .github/scripts/parsoid-smoke.sh
 
       - name: Use Next.js Caching
         uses: actions/cache@v4

@@ -1,6 +1,6 @@
 import { exec } from "node:child_process";
 import path from "node:path";
-import nextConfig from "../../../../next.config";
+import { buildConcurrency } from "../../../buildConcurrency";
 import * as Log from 'next/dist/build/output/log';
 import { srcDir } from "../../../folders";
 
@@ -21,7 +21,7 @@ export async function parsoidGetPageHTML(wikiURL: string, pageTitle: string, att
  * its results in the form of an STDOUT string.
  */
 export async function parsoidGetPageHTML(wikiURL: string, pageTitle: string, attemptNumber = 1): Promise<string|null> {
-    lastParsoidDelayPromise = lastParsoidDelayPromise.then(()=>new Promise(resolve => setTimeout(resolve, 1000 * (process.env.NODE_ENV === 'development' ? 1 : nextConfig.experimental.cpus))));
+    lastParsoidDelayPromise = lastParsoidDelayPromise.then(()=>new Promise(resolve => setTimeout(resolve, 1000 * (process.env.NODE_ENV === 'development' ? 1 : buildConcurrency))));
     await lastParsoidDelayPromise;
     let gotPage = false;
     let hasError = false;

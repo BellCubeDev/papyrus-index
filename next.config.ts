@@ -1,6 +1,5 @@
 import type { NextConfig } from 'next';
-import { cpus } from 'node:os';
-import { isCI } from 'next/dist/server/ci-info';
+import { buildConcurrency } from './src/buildConcurrency';
 import classnamesMinifier from '@nimpl/classnames-minifier';
 
 // Next.js 16 broke something with their TypeScript support for next.config.ts and this no longer works without significant refactors
@@ -43,7 +42,7 @@ const nextConfig = classnamesMinifier({
 
     experimental: {
         turbopackFileSystemCacheForDev: true,
-        cpus: isCI ? cpus().length : cpus().length - 2,
+        cpus: buildConcurrency,
         staleTimes: {
             static: 24*60*60,
         },
