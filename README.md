@@ -50,18 +50,10 @@ pnpm install
 ```
 This will install all the dependencies for the project.
 
-Use PHP 8.3 for both Composer installation and the build. The Parsoid fork merges upstream **v0.24.3** (`87a14a66517d9bd2b35ec99a564be7e53ea0aafa`), which requires `php >=8.3.0`. PHP 8.3 is the minimum supported runtime and the version selected for the fork's standalone CI. The upgrade removes the obsolete `register_argc_argv` check and defines the standalone `fatalError` handler. CI selects PHP explicitly before installing dependencies so runner image updates cannot change the runtime.
-
-The [fork merge](https://github.com/BellCubeDev/forked-mediawiki-services-parsoid/commit/b28c5d2dfae2635618b97ecb7217f5b23a3a7535) preserves the `parsoid-service` package name/version and complete PHP package contents, the Papyrus Index user agent (HTTP and statistics), and its Composer audit configuration. The upstream user-agent conflict was resolved in favor of the Papyrus Index identity. The fork also explicitly requires `ext-intl` for wiki title normalization and includes standalone PHP 8.3 CI and regression checks.
-
-Wiki fetching shares its concurrency setting with Next.js through `src/buildConcurrency.ts`. It must not import `next.config.ts`: doing so initializes the class-name minifier inside rendering workers, where its automatic cleanup can delete active build output.
-
-After installation, verify offline parsing and CLI error reporting with:
+Use PHP 8.3 for both Composer installation and the build. After installation, verify offline parsing and CLI error reporting with:
 ```bash
 bash .github/scripts/parsoid-smoke.sh
 ```
-
-Upgrade validation on PHP 8.3.37: all 9,273 Parsoid PHPUnit tests (13,441 assertions), standalone regression checks, Composer platform requirements, and a frozen pnpm installation passed. Invalidating `IncrementSkillBy - Game` and `IncrementSkill - Game` in an isolated copy of the wiki cache produced fresh UESP HTML, persisted successful cache entries, and matching subsequent warm reads.
 
 Once that's done, you can run the following command to start the development server:
 ```bash
@@ -72,6 +64,7 @@ Alternatively, you can run the following command to build the project:
 ```bash
 pnpm run build
 ```
+
 The built output can be found in the `out/` directory. You can run the following command to start a local server to view the built output:
 ```bash
 pnpm exec serve out
