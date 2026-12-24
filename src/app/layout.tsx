@@ -5,8 +5,9 @@ import { config as FontAwesomeConfig } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 FontAwesomeConfig.autoAddCss = false;
 
-import { Roboto } from 'next/font/google';
-import { SourceCodePro } from './SourceCodePro';
+import { Roboto, SourceCodePro } from './Fonts';
+
+
 //import { ApolloWrapper } from '@/nexus-api/GraphQLClientClient';
 import Image from 'next/image';
 import Markdown from 'react-markdown';
@@ -14,13 +15,8 @@ import { ProgressBarProvider } from './ProgressBarProvider';
 import { Link } from './components/Link';
 import { ThePapyrusIndexLogo } from './components/logo/ThePapyrusIndexLogo';
 import { ReactGeigerDevOnly } from '@/app/components/react-geiger-dev-only';
+import { getKeywords } from '@/app/SEO';
 
-const roboto = Roboto({
-    display: 'block',
-    weight: ['400', '500', '700'],
-    subsets: ['latin-ext'],
-    variable: '--font',
-});
 
 // Exported directly in page.js as well to avoid a strange bugs or two
 export const metadata: Metadata = {
@@ -43,43 +39,14 @@ export const metadata: Metadata = {
         telephone: false,
         url: false,
     },
-    icons: undefined, // TODO: Create icon
-    keywords: [
-        'Papyrus',
-        'Skyrim',
-        'Fallout',
-        'Creation Engine',
-        'Creation Kit',
-        'Bethesda',
-        'Modding',
-        'Scripting',
-        'Functions',
-        'Events',
-        'Scripts',
-        'Index',
-        'Database',
-        'Search',
-        'Lookup',
-        'Extender',
-        'Script Extender',
-        'Papyrus Extender',
-        'xSE',
-        'SKSE',
-        'F4SE',
-        'SFSE',
-        'FO76',
-        'TESV',
-        'Skyrim Special Edition',
-        'Nexus Mods',
-        'Fallout 4',
-        'Fallout 76',
-        'The Elder Scrolls V',
-        'Starfield',
-        'CK',
-        'Mod',
-    ],
+    icons: undefined, // TODO: Create icon,
+    keywords: getKeywords({
+        game: null,
+        dataTypes: 'ERROR',
+        additionalKeywords: null,
+    }),
     manifest: undefined, // TODO: Add manifest for PWA
-    metadataBase: new URL('https://ndt.bellcube.dev'),
+    metadataBase: new URL('https://papyrus.bellcube.dev'),
     openGraph: {
         type: 'website',
         siteName: 'Papyrus Index',
@@ -129,7 +96,7 @@ export default function RootLayout({ children }: { readonly children: React.Reac
                 `.split('\n').map(l=>l.trim()).join(' ').trim()}
             </style></noscript>
         </head>
-        <body className={`${roboto.className} ${roboto.variable} ${SourceCodePro.variable}`} suppressHydrationWarning>
+        <body className={`${Roboto.className} ${Roboto.variable} ${SourceCodePro.variable}`} suppressHydrationWarning>
             <Providers>
                 <div>
                     {children}
@@ -137,29 +104,38 @@ export default function RootLayout({ children }: { readonly children: React.Reac
                 <div>
                     <footer>
                         <div>
-                            <Link href='/' data-no-link-style>
-                                <ThePapyrusIndexLogo />
-                            </Link>
+                            <div>
+                                <Link href='/' data-no-link-style>
+                                    <ThePapyrusIndexLogo />
+                                </Link>
+                            </div>
+                            <div>
+                                <p>
+                                    &copy; {new Date().getUTCFullYear()} BellCube. Source code <a href="https://github.com/BellCubeDev/papyrus-index">available on GitHub</a>.
+                                </p>
+                                <p>
+                                    Website code <a href="https://github.com/BellCubeDev/papyrus-index/blob/development/LICENSE.md">available for free under the MIT license</a>.
+                                    Papyrus source files are not covered by this license. Wiki&nbsp;data is covered by the respective licenses of the wikis, disclosed on individual pages where such data is used.
+                                </p>
+                                <Markdown skipHtml>{process.env.NEXT_PUBLIC_BUILD_SOURCE_MD}</Markdown>
+                            </div>
+                            <div>
+                                <a href='https://bellcube.dev' data-no-link-style target="_blank" rel="noopener noreferrer">
+                                    <Image alt='BellCube Logo'
+                                        src='/logo/logo.webp'
+                                        width={96} height={96}
+                                        loading='lazy'
+                                    />
+                                </a>
+                            </div>
                         </div>
-                        <div>
-                            <p>
-                                &copy; {new Date().getUTCFullYear()} BellCube. Source code <a href="https://github.com/BellCubeDev/papyrus-index">available on GitHub</a>.
-                            </p>
-                            <p>
-                                Website code <a href="https://github.com/BellCubeDev/papyrus-index/blob/development/LICENSE.md">available for free under the MIT license</a>.
-                                Papyrus source files are not covered by this license. Wiki&nbsp;data is covered by the respective licenses of the wikis, disclosed on individual pages where such data is used.
-                            </p>
-                            <Markdown skipHtml>{process.env.NEXT_PUBLIC_BUILD_SOURCE_MD}</Markdown>
-                        </div>
-                        <div>
-                            <a href='https://bellcube.dev' data-no-link-style target="_blank" rel="noopener noreferrer">
-                                <Image alt='BellCube Logo'
-                                    src='/logo/logo.webp'
-                                    width={96} height={96}
-                                    loading='lazy'
-                                />
-                            </a>
-                        </div>
+                        <hr />
+                        <p>
+                            The Papyrus Index is a reference for Papyrus scripts, functions, and events. It indexes scripts from countless xSE plugins, libraries, and other sources, and provides a uniquely powerful search tool to find exactly what you&rsquo;re looking for. It is well-suited for beginners with its tooltips about Papyrus syntax, and it aggregates content from various community-maintained documentation sites (such as the CK Wiki) all in one place. It is also perfectly designed for power users thanks to its well-structured, rapid-feedback search tool, its display format rooted in Papyrus syntax, and core data generated straight from Papyrus source files.
+                        </p>
+                        <p>
+                            This project is unaffiliated with Bethesda Softworks and is an entirely community-driven effort.
+                        </p>
                     </footer>
                 </div>
             </Providers>

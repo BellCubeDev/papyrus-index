@@ -11,12 +11,15 @@ import { getGameAndScriptFromParams, type ScriptRouteParams } from "./getGameAnd
 import styles from './ScriptPage.module.scss';
 import { PapyrusTypeWithValue } from "../../../components/papyrus/type/PapyrusType";
 import { toLowerCase } from "../../../../utils/toLowerCase";
-import { SourcesList, sourcesSortFn } from "../../../components/papyrus/SourcesList";
+import { SourcePlate, SourcesList, sourcesSortFn } from "../../../components/papyrus/SourcesList";
 import { JsonLDGraph } from "../../../components/JsonLDGraph";
 import { prepareUrlPart, prepareUrlParts } from "../../../../utils/prepareUrlParts";
-import type { APIReference, BreadcrumbList, ComputerLanguage } from "schema-dts";
+import type { APIReference, BreadcrumbList, ComputerLanguage, WebPage } from "schema-dts";
 import { _ } from "ajv";
 import { isPapyrusFeatureSupported, PapyrusFeature } from "@/papyrus/feature-support";
+import { PapyrusEventSignatureVariants } from "@/app/components/papyrus/event/signature/EventSignatureVariants";
+import { getKeywords, type PapyrusDataType } from "@/app/SEO";
+import { PapyrusSourceType } from "@/papyrus/data-structures/pure/scriptSource";
 
 export function generateStaticParams(): ScriptRouteParams[] {
     const params: [complexity: number, paramObj: ScriptRouteParams][] = [];
@@ -45,9 +48,35 @@ export async function generateMetadata({params}: {readonly params: Promise<Scrip
 
     const scriptName = getBestStringVariant(scriptBySources[AllSourcesCombined].namespaceName)![1];
 
+    const canonicalUrl = `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}`;
+
+
+    const includedDataTypes: PapyrusDataType[] = ['script'];
+    if (Object.keys(scriptBySources[AllSourcesCombined].functions).length > 0) includedDataTypes.push('function');
+    if (Object.keys(scriptBySources[AllSourcesCombined].propertyGroups).length > 0) includedDataTypes.push('property');
+    if (Object.keys(scriptBySources[AllSourcesCombined].events).length > 0) includedDataTypes.push('event');
+    if (Object.keys(scriptBySources[AllSourcesCombined].structs ?? {}).length > 0) includedDataTypes.push('struct');
+
+    const subDataTypesText = includedDataTypes.length === 0 ? '' : `, including ${
+          includedDataTypes.length === 1 ? includedDataTypes[0]
+        : `${includedDataTypes.slice(0, -1).join('s, ')}${includedDataTypes.length > 1 ? ', and ' : ''}${includedDataTypes[includedDataTypes.length - 1]}s`
+    }`;
+
     return {
-        title: scriptName,
-        description: `Reference page for the ${scriptName} script in ${getGameName(game)}. This script is found in ${sourcesList}.`,
+        title: `${scriptName} script`,
+        description: `Reference for ${getGameName(game)}'s ${scriptName} script${subDataTypesText}, found in ${sourcesList}.`,
+        alternates: {
+            canonical: canonicalUrl,
+        },
+        openGraph: {
+            type: 'website',
+            url: canonicalUrl,
+        },
+        keywords: getKeywords({
+            game,
+            dataTypes: ['script', ...includedDataTypes],
+            additionalKeywords: null,
+        }),
     };
 }
 
@@ -58,53 +87,100 @@ export default async function ScriptPage({params}: {readonly params: Promise<Scr
 
     const scriptNamespaceName = getBestStringVariant(scriptBySources[AllSourcesCombined].namespaceName)![1];
 
+    const sources = Object.entries(AllScriptsIndexed[game].scriptSources).filter(([sourceId, _source]) => sourceIDs.includes(sourceId));
+
+    const contentsDescriptionElements = [
+        Object.entries(scriptBySources[AllSourcesCombined].events).length > 0 ? <li>{Object.entries(scriptBySources[AllSourcesCombined].events).length} event{Object.entries(scriptBySources[AllSourcesCombined].events).length === 1 ? "" : "s"}</li> : null,
+        Object.entries(scriptBySources[AllSourcesCombined].functions).length > 0 ? <li>{Object.entries(scriptBySources[AllSourcesCombined].functions).length} function{Object.entries(scriptBySources[AllSourcesCombined].functions).length === 1 ? "" : "s"}</li> : null,
+        Object.entries(scriptBySources[AllSourcesCombined].propertyGroups).length > 0 ? <li>{Object.entries(scriptBySources[AllSourcesCombined].propertyGroups).reduce((acc, [_groupName, group]) => acc + Object.entries(group.properties).length, 0)} propert{Object.entries(scriptBySources[AllSourcesCombined].propertyGroups).reduce((acc, [_groupName, group]) => acc + Object.entries(group.properties).length, 0) === 1 ? "y" : "ies"}</li> : null,
+        Object.entries(scriptBySources[AllSourcesCombined].structs ?? {}).length > 0 ? <li>{Object.entries(scriptBySources[AllSourcesCombined].structs ?? {}).length} struct{Object.entries(scriptBySources[AllSourcesCombined].structs ?? {}).length === 1 ? "" : "s"}</li> : null,
+    ].filter((el): el is NonNullable<typeof el> => Boolean(el));
+
+    const firstModdedSource = sources.find(([,source]) => source.type !== PapyrusSourceType.Vanilla)?.[1];
+
     return <>
-        <main>
+        <main className={styles.scriptPage}>
             <div className={styles.scriptHeader}>
-                <h1>{scriptNamespaceName}</h1>
+                <h1><span>The</span> {scriptNamespaceName} <span>Script</span></h1>
                 <SourcesList sourceIDs={sourceIDs} game={game} />
-                <div className={styles.extendsList}></div> { /* TODO: Add the scripts that this script extends to the script page */ }
+                <ul className={styles.extendsList}></ul> { /* TODO: Add the scripts that this script extends to the script page */ }
             </div>
+            <section className={styles.scriptDescription}>
+                <p>
+                    The {scriptNamespaceName} script is a part of {getGameName(game)}&rsquo;s Papyrus scripting ecosystem.{' '}
+                    {
+                        sources.find(([,source]) => source.type === PapyrusSourceType.Vanilla) ? <>
+                            <b>It is included with the base game</b>{
+                                firstModdedSource ? <>, and is extended/modified by modded sources such as <SourceName source={firstModdedSource} long /> (<SourceName source={firstModdedSource} long={false} />).</>
+                                : "."
+                            }
+                        </> : <>
+                            This script <b>is not present</b> in the vanilla game, but can be found in modded sources like <SourceName source={firstModdedSource!} long /> (<SourceName source={firstModdedSource!} long={false} />).
+                        </>
+                    }
+                </p>
+                <p>
+                    <GuardEmptyList
+                        replacement="It does not contain any functions, properties, events, or structs."
+                        // eslint-disable-next-line react/no-unstable-nested-components -- this is SSR-only
+                        Wrapper={({children}) => <>For this script, the Papyrus index knows about: <ul style={{marginTop: '0.20em'}}>{children}</ul></>}
+                    >
+                        {contentsDescriptionElements}
+                    </GuardEmptyList>
+                </p>
+            </section>
             <br />
             <details suppressHydrationWarning>
-                <summary>Inheritance Tree</summary>
-                <InheritanceDisplay game={game} data={scriptBySources[AllSourcesCombined].extendedBy} />
+                <summary><h2>Inheritance Tree</h2></summary>
+                <div className={styles.inheritanceTree}>
+                    <InheritanceDisplay game={game} data={scriptBySources[AllSourcesCombined].extendedBy} />
+                </div>
             </details>
             {isPapyrusFeatureSupported(PapyrusFeature.Structs, game) ?
                 <details suppressHydrationWarning>
-                    <summary>Structs</summary>
-                    <div className={styles.structs}></div> { /* TODO: Add structs to the script page */ }
+                    <summary><h2>Structs</h2></summary>
+                    <p>The Papyrus Index is still under construction. Structs have not been implemented yet.</p>
+                    <ul className={styles.structs}></ul> { /* TODO: Add structs to the script page */ }
                 </details>
             : null}
             <details suppressHydrationWarning>
                 {/* Include property groups here too! */}
-                <summary>Properties</summary>
-                {Object.entries(scriptBySources[AllSourcesCombined].propertyGroups).map(([groupName, group]) => <div key={groupName}>
-                    <h2>{group.name}</h2>
-                    <div className={styles.properties}>
-                        {Object.entries(group.properties).map(([propName, prop]) => <div key={propName}>
-                            <div className={styles.property}>
-                                <PapyrusTypeWithValue game={game} type={prop.value[0]![1]} name={propName} />
-                            </div>
-                        </div>)}
-                    </div>
-                </div>)}
+                <summary><h2>Properties</h2></summary>
 
-                <div className={styles.properties}></div> { /* TODO: Add properties to the script page */ }
+                <GuardEmptyList replacement={<p>No properties found.</p>} Wrapper={PropertiesWrapper}>
+                    {Object.entries(scriptBySources[AllSourcesCombined].propertyGroups).map(([groupName, group]) => <li key={groupName}>
+                        <h2>{group.name}</h2>
+                        <ul className={styles.properties}>
+                            {Object.entries(group.properties).map(([propName, prop]) => <li key={propName}>
+                                <div className={styles.property}>
+                                    <PapyrusTypeWithValue game={game} type={prop.value[0]![1]} name={propName} />
+                                </div>
+                            </li>)}
+                        </ul>
+                    </li>)}
+                </GuardEmptyList>
+
+                <ul className={styles.properties}></ul> { /* TODO: Add properties to the script page */ }
             </details>
             <details suppressHydrationWarning>
-                <summary>Events</summary>
-                <div className={styles.events}></div> { /* TODO: Add events to the script page */ }
-            </details>
-            <details suppressHydrationWarning>
-                <summary>Functions</summary>
-                <div className={styles.functions}>
-                    <GuardEmptyList replacement={<p>No functions found.</p>}>
-                        {Object.entries(scriptBySources[AllSourcesCombined].functions).map(([funcName, variants]) => <div key={funcName}>
-                            <PapyrusFunctionSignatureVariants game={game} funcAggregate={variants} scriptName={scriptNamespaceName} />
-                        </div>)}
+                <summary><h2>Events</h2></summary>
+                <ul className={styles.events}>
+                    <GuardEmptyList replacement={<p>No events found.</p>}>
+                        {Object.entries(scriptBySources[AllSourcesCombined].events).map(([evtName, variants]) => <li key={evtName}>
+                            <PapyrusEventSignatureVariants game={game} evtAggregate={variants} scriptName={scriptNamespaceName} />
+                        </li>)}
                     </GuardEmptyList>
-                </div>
+                </ul>
+            </details>
+            <details suppressHydrationWarning>
+                <summary><h2>Functions</h2></summary>
+                <ul className={styles.functions}>
+                    <GuardEmptyList replacement={<p>No functions found.</p>}>
+                        {Object.entries(scriptBySources[AllSourcesCombined].functions).map(([funcName, variants]) => <li key={funcName}>
+                            <PapyrusFunctionSignatureVariants game={game} funcAggregate={variants} scriptName={scriptNamespaceName} />
+                        </li>)}
+                    </GuardEmptyList>
+                </ul>
             </details>
 
         </main>
@@ -123,6 +199,13 @@ export default async function ScriptPage({params}: {readonly params: Promise<Scr
                     name: "Papyrus",
                 } satisfies ComputerLanguage,
             } satisfies APIReference,
+            {
+                "@type": "WebPage",
+                "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#webpage`,
+                url: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}`,
+                mainEntity: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#script` },
+                isPartOf: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game)}#game` },
+            } satisfies WebPage,
             {
                 "@type": "SoftwareSourceCode",
                 "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#code`,
@@ -177,4 +260,9 @@ export default async function ScriptPage({params}: {readonly params: Promise<Scr
             } satisfies BreadcrumbList,
         ]} />
     </>;
+}
+
+
+function PropertiesWrapper({children}: React.PropsWithChildren<object>) {
+  return <ul className={styles.propertyGroups}>{children}</ul>;
 }

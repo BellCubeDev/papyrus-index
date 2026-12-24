@@ -5,6 +5,10 @@
     gap: 48px;
     flex-wrap: wrap;
     justify-content: space-evenly;
+
+    > li {
+        list-style: none;
+    }
 }
 
 .source {
@@ -88,4 +92,9 @@
 .sourcePlate {
     font-size: 0.9rem;
     margin-bottom: 0.5rem;
+}
+
+.inheritanceTree {
+    max-width: 100%;
+    overflow-x: auto;
 }

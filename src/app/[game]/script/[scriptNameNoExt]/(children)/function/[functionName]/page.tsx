@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fragment, use } from "react";
-import type { APIReference, Graph, SoftwareSourceCode, TechArticle } from "schema-dts";
+import type { APIReference, Graph, SoftwareSourceCode, TechArticle, WebPage } from "schema-dts";
 import type { PapyrusScriptFunctionIndexedAggregate } from "../../../../../../../papyrus/data-structures/indexing/function";
 import { AllSourcesCombined, type PapyrusGameDataIndexed } from "../../../../../../../papyrus/data-structures/indexing/game";
 import type { PapyrusGame } from "../../../../../../../papyrus/data-structures/pure/game";
@@ -21,10 +21,11 @@ import { SourceName } from "../../../../../../components/papyrus/SourceName";
 import { PapyrusTypeNamed, PapyrusTypeWithValue } from "../../../../../../components/papyrus/type/PapyrusType";
 import { SuspenseIfDevelopment } from "../../../../../../components/SuspenseIfDevelopment";
 import { TextWithTooltip } from "../../../../../../components/text-with-tooltip/TooltipText";
-import { WikiMarkdown } from "../../../../../../components/wiki-markdown/WikiMarkdown";
+import { AUTOMATIC_BASE_URL, WikiMarkdown } from "../../../../../../components/wiki-markdown/WikiMarkdown";
 import styles from './FunctionPage.module.scss';
 import { getGameAndScriptAndFunctionFromParams, type FunctionRouteParams } from "./getGameAndScriptAndFunctionFromParams";
 import { sourcesSortFn } from "../../../../../../components/papyrus/SourcesList";
+import { getKeywords } from "@/app/SEO";
 
 export function generateStaticParams(): FunctionRouteParams[] {
     const params: FunctionRouteParams[] = [];
@@ -52,11 +53,27 @@ export async function generateMetadata({params}: {readonly params: Promise<Funct
 
     const functionName = getBestStringVariant(func.name)![1];
 
+    const canonicalUrl = `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}`;
+
     return {
-        title: functionName,
-        description: `Reference page for the ${func.isGlobal.some(v=>v[1]) ? 'Global (static)' : 'Member'} function ${scriptNamespaceName}.${functionName} for the game ${getGameName(game)}. This function is provided by the ${scriptNamespaceName} script found in ${sourcesList}.${description ? `\n\n${description}` : ''}`,
-        // TODO: Add keywords relevant to the function.
-        // Possibly break its name down into parts, take its parameters into account, return type, parent script, and all that fun stuff.
+        title: `${functionName} function`,
+        description: `Reference for ${getGameName(game)}'s ${scriptNamespaceName}.${functionName} ${func.isGlobal.some(v=>v[1]) ? 'Global (static)' : 'Member'} function. This function is provided by the ${scriptNamespaceName} script found in ${sourcesList}.${description ? `\n\n${description}` : ''}`,
+
+        keywords: getKeywords({
+            game,
+            dataTypes: ['function'],
+            // TODO: Add keywords relevant to the function.
+            // Possibly break its name down into parts, take its parameters into account, return type, parent script, and all that fun stuff.
+            additionalKeywords: null,
+        }),
+
+        alternates: {
+            canonical: canonicalUrl,
+        },
+        openGraph: {
+            type: 'website',
+            url: canonicalUrl,
+        }
     };
 }
 
@@ -99,6 +116,7 @@ export default async function FunctionPage({params}: {readonly params: Promise<F
                 <RelatedPages
                     gameData={func.game}
                     ckWikiDataPromise={ckWikiDataPromise}
+                    githubWikiDataPromise={githubWikiDataPromise}
                 />
             </SuspenseIfDevelopment>
 
@@ -135,6 +153,13 @@ export default async function FunctionPage({params}: {readonly params: Promise<F
                             } satisfies TechArticle)) as unknown as TechArticle[],
                         ] satisfies TechArticle[],
                     } satisfies APIReference,
+                    {
+                        "@type": "WebPage",
+                        "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}#webpage`,
+                        url: `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}`,
+                        mainEntity: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}#function` },
+                        isPartOf: { "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1])}#script` },
+                    } satisfies WebPage,
                     {
                         "@type": "SoftwareSourceCode",
                         "@id": `https://papyrus.bellcube.dev${prepareUrlParts(game, 'script', scriptBySources[AllSourcesCombined].namespaceName[0]![1], 'function', func.name[0]![1])}#code`,
@@ -236,11 +261,11 @@ function Caveats({func, ckWikiDataPromise, githubWikiDataPromise}: {readonly fun
         {ckWikiData?.notesMarkdown ? <>
             <h3>CK Wiki - Notes</h3>
             <WikiMarkdown data-analytics-id="docs-notes-ckwiki" gameData={func.game} md={ckWikiData.notesMarkdown} baseURL={ckWikiData.wikiPageUrl} />
-        </>: null}
+        </>: []}
         {ckWikiData?.bugsMarkdown ? <>
             <h3>CK Wiki - Known Bugs</h3>
             <WikiMarkdown data-analytics-id="docs-notes-ckwiki" gameData={func.game} md={ckWikiData.bugsMarkdown} baseURL={ckWikiData.wikiPageUrl} />
-        </>: null}
+        </>: []}
         {githubWikiData?.filter(([,wikiData])=>wikiData.notesMD).map(([sourceIdentifier, wikiData]) =>
             <Fragment key={sourceIdentifier}>
                 <h3>GitHub Wiki notes (<SourceName source={func.game.scriptSources[sourceIdentifier]!} />)</h3>
@@ -258,9 +283,9 @@ function Parameters({func, ckWikiDataPromise, githubWikiDataPromise}: {readonly 
     return <GuardEmptyList replacement={null} Wrapper={({children}) => <>
         <br />
         <h2>Parameters</h2>
-        <div data-analytics-id="docs-parameters" className={styles.parameters}>
+        <ol data-analytics-id="docs-parameters" className={styles.parameters}>
             {children}
-        </div>
+        </ol>
     </>}>
         {func.parameters.map((param, index) => {
             const lowercaseParamName = toLowerCase(param.name);
@@ -279,7 +304,7 @@ function Parameters({func, ckWikiDataPromise, githubWikiDataPromise}: {readonly 
                 return null;
             }).filter((v): v is NonNullable<typeof v> => v !== null) ?? [];
 
-            return <div key={param.name}>
+            return <li key={param.name}>
                 <h3>
                     {param.isRequired
                         ? <PapyrusTypeNamed game={func.game.game} name={param.name} type={param.value} />
@@ -296,13 +321,25 @@ function Parameters({func, ckWikiDataPromise, githubWikiDataPromise}: {readonly 
                             md={paramWikiData.descriptionMD!} baseURL={paramWikiData.linkToWikiData} />
                     </Fragment>
                 )}
-            </div>;
+            </li>;
         })}
     </GuardEmptyList>;
 }
 
-function RelatedPages({gameData, ckWikiDataPromise}: {readonly gameData: PapyrusGameDataIndexed<PapyrusGame>, readonly ckWikiDataPromise: ReturnType<typeof getMediaWikiFunctionData>}) {
+function RelatedPages({gameData, ckWikiDataPromise, githubWikiDataPromise}: {readonly gameData: PapyrusGameDataIndexed<PapyrusGame>, readonly ckWikiDataPromise: ReturnType<typeof getMediaWikiFunctionData>, readonly githubWikiDataPromise: Promise<Awaited<ReturnType<typeof getGitHubWikiFunctionData>>>}) {
     const ckWikiData = use(ckWikiDataPromise);
+    const githubWikiData = use(githubWikiDataPromise);
+
+    let seeAlsoMd = ckWikiData?.seeAlsoMarkdown ?? '';
+
+    const dedupedLinks = new Set<string>();
+    for (const [, wikiData] of githubWikiData) {
+        for (const link of wikiData.seeAlso) {
+            if (dedupedLinks.has(link.uri)) continue;
+            seeAlsoMd += `\n- [${link.name}](${link.uri})\n`;
+            dedupedLinks.add(link.uri);
+        }
+    }
 
     // eslint-disable-next-line react/no-unstable-nested-components -- these components are server components, so we don't really care
     return <GuardEmptyList replacement={null} Wrapper={({children}) => <>
@@ -312,7 +349,7 @@ function RelatedPages({gameData, ckWikiDataPromise}: {readonly gameData: Papyrus
             {children}
         </div>
     </>}>
-        {ckWikiData?.seeAlsoMarkdown ? <WikiMarkdown gameData={gameData} md={ckWikiData.seeAlsoMarkdown} baseURL={ckWikiData.wikiPageUrl} /> : null}
+        {seeAlsoMd.length === 0 ? [] : <WikiMarkdown gameData={gameData} md={seeAlsoMd} baseURL={ckWikiData?.wikiPageUrl ?? AUTOMATIC_BASE_URL} />}
     </GuardEmptyList>;
 }
 
