@@ -64,3 +64,5 @@ next-env.d.ts
 data/SourceMetadata.schema.json
 
 data/IgnoreYaml.schema.json
+
+packages
